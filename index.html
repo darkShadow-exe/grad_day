@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soundboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            font-weight: 600;
+        }
+
+        .soundboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .sound-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 30px 20px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sound-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .sound-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .sound-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .sound-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .iframe-container {
+            display: none;
+        }
+
+        .subtitle {
+            text-align: center;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 12px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .subtitle-text {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        .subtitle-text.playing {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 2em;
+                margin-bottom: 30px;
+            }
+
+            .soundboard {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 15px;
+            }
+
+            .sound-btn {
+                padding: 25px 15px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Soundboard</h1>
+        
+        <div class="soundboard">
+            <button class="sound-btn" onclick="playSound(0)">
+                <span>⚡ Thunder</span>
+            </button>
+            <button class="sound-btn" onclick="playSound(1)">
+                <span>🐺 Wolf Howl</span>
+            </button>
+            <button class="sound-btn" onclick="playSound(2)">
+                <span>💨 Wind</span>
+            </button>
+            <button class="sound-btn" onclick="playSound(3)">
+                <span>👻 Eerie Noise</span>
+            </button>
+            <button class="sound-btn" onclick="playSound(4)">
+                <span>🚪 Creaking Door</span>
+            </button>
+            <button class="sound-btn" onclick="playSound(5)">
+                <span>😈 Creepy Laughter</span>
+            </button>
+        </div>
+
+        <div class="subtitle">
+            <p class="subtitle-text" id="subtitle">Click a button to play a sound</p>
+        </div>
+
+        <!-- Hidden audio elements for sounds -->
+        <div class="iframe-container">
+            <audio id="sound0" src="https://www.myinstants.com/media/sounds/thunder-crack.mp3"></audio>
+            <audio id="sound1" src="https://www.myinstants.com/media/sounds/wolf-howling-mp3.mp3"></audio>
+            <audio id="sound2" src="https://www.myinstants.com/media/sounds/1-wind-blowing-crow-cawing-creaky-tree-sound.mp3"></audio>
+            <audio id="sound3" src="https://www.myinstants.com/media/sounds/minecraft-eerie-noise.mp3"></audio>
+            <audio id="sound4" src="https://www.myinstants.com/media/sounds/door-creaking_1.mp3"></audio>
+            <audio id="sound5" src="https://www.myinstants.com/media/sounds/creepy-laughter-reverb.mp3"></audio>
+        </div>
+    </div>
+
+    <script>
+        const soundNames = [
+            "Thunder",
+            "Wolf Howl",
+            "Wind",
+            "Eerie Noise",
+            "Creaking Door",
+            "Creepy Laughter"
+        ];
+
+        function playSound(index) {
+            const audio = document.getElementById('sound' + index);
+            const subtitle = document.getElementById('subtitle');
+            
+            // Stop all other sounds
+            for (let i = 0; i < soundNames.length; i++) {
+                const otherAudio = document.getElementById('sound' + i);
+                otherAudio.pause();
+                otherAudio.currentTime = 0;
+            }
+            
+            // Update subtitle
+            subtitle.textContent = 'Now playing: ' + soundNames[index];
+            subtitle.classList.remove('playing');
+            void subtitle.offsetWidth; // Trigger reflow
+            subtitle.classList.add('playing');
+            
+            // Play the sound
+            audio.play().catch(err => {
+                console.log('Error playing sound:', err);
+                subtitle.textContent = 'Error playing: ' + soundNames[index];
+            });
+        }
+    </script>
+</body>
+</html>
